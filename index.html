@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLT ক্যালকুলেটর — তফসিল-১৮</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3a2f19">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SLT ক্যালকুলেটর">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --ink:#1c1b18;
+  --paper:#fbf9f3;
+  --paper-2:#f2eee2;
+  --green:#0f2d26;
+  --green-2:#173d33;
+  --gold:#a9822f;
+  --gold-light:#e8dcc0;
+  --brick:#9c3b2e;
+  --brick-light:#f3e0da;
+  --ok:#2f6d4f;
+  --ok-bg:#e3efe6;
+  --danger:#9c3b2e;
+  --danger-bg:#f3e0da;
+  --muted:#6b675d;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper-2);
+  font-family:'Hind Siliguri', sans-serif;
+  color:var(--ink);
+  padding:0;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 0 3rem;}
+
+.letterhead{
+  background:var(--green);
+  color:var(--paper);
+  padding:2rem 2.5rem 1.6rem;
+  position:relative;
+  border-bottom:4px solid var(--gold);
+}
+.letterhead::before{
+  content:"";
+  position:absolute;
+  inset:8px;
+  border:1px solid rgba(232,220,192,0.35);
+  pointer-events:none;
+}
+.eyebrow{
+  font-size:12px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--gold-light);
+  margin:0 0 6px;
+}
+.title{
+  font-family:'Tiro Bangla', serif;
+  font-size:26px;
+  margin:0 0 6px;
+  line-height:1.4;
+}
+.subtitle{
+  font-size:14px;
+  color:#cfd8d2;
+  margin:0;
+  line-height:1.6;
+}
+.ref{
+  font-size:12px;
+  color:var(--gold-light);
+  margin-top:10px;
+}
+
+.section{
+  background:var(--paper);
+  margin:1.5rem 2.5rem 0;
+  padding:1.5rem 1.75rem;
+  border:1px solid #e2dbc7;
+}
+.section-title{
+  font-family:'Tiro Bangla', serif;
+  font-size:17px;
+  margin:0 0 1.1rem;
+  padding-bottom:0.6rem;
+  border-bottom:1px solid var(--gold-light);
+  color:var(--green);
+}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.1rem;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:13px;color:var(--muted);font-weight:500;}
+.field input{
+  font-family:'Hind Siliguri', sans-serif;
+  font-size:15px;
+  padding:9px 11px;
+  border:1px solid #cfc7ab;
+  background:#fff;
+  color:var(--ink);
+  border-radius:2px;
+}
+.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(15,45,38,0.12);}
+.hint{font-size:12px;color:var(--muted);}
+.nppi-mode-row{display:flex;gap:16px;margin-bottom:2px;}
+.radio-opt{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);font-weight:400;cursor:pointer;}
+.radio-opt input{cursor:pointer;}
+
+table.bidders{width:100%;border-collapse:collapse;margin-bottom:1rem;}
+table.bidders th{
+  text-align:left;font-size:12px;color:var(--muted);font-weight:600;
+  padding:6px 8px;border-bottom:2px solid var(--gold-light);
+  text-transform:uppercase;letter-spacing:0.03em;
+}
+table.bidders td{padding:6px 8px;border-bottom:1px solid #e9e4d2;vertical-align:middle;}
+table.bidders input[type=text],table.bidders input[type=number]{
+  width:100%;font-family:'Hind Siliguri',sans-serif;font-size:14px;
+  padding:7px 9px;border:1px solid #cfc7ab;background:#fff;color:var(--ink);border-radius:2px;
+}
+table.bidders input:focus{outline:none;border-color:var(--green);}
+.rm-btn{
+  background:none;border:1px solid #cfc7ab;color:var(--brick);
+  width:30px;height:30px;border-radius:2px;cursor:pointer;font-size:16px;line-height:1;
+}
+.rm-btn:hover{background:var(--brick-light);}
+
+.btn-row{display:flex;gap:10px;margin-top:0.5rem;flex-wrap:wrap;}
+button.add-btn, button.calc-btn{
+  font-family:'Hind Siliguri', sans-serif;
+  font-size:14px;font-weight:600;
+  padding:10px 18px;border-radius:2px;cursor:pointer;
+}
+button.add-btn{background:#fff;border:1px solid var(--green);color:var(--green);}
+button.add-btn:hover{background:#eef2ef;}
+button.calc-btn{background:var(--green);border:1px solid var(--green);color:#fff;}
+button.calc-btn:hover{background:var(--green-2);}
+
+.results{display:none;}
+.results.show{display:block;}
+
+.stamp-panel{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;
+  background:var(--gold-light);
+  border:1px solid var(--gold-light);
+  margin-bottom:1.3rem;
+}
+.stamp-cell{background:var(--paper);padding:14px 16px;text-align:center;}
+.stamp-label{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.stamp-value{font-family:'Tiro Bangla',serif;font-size:20px;color:var(--green);}
+.stamp-cell.highlight .stamp-value{color:var(--brick);}
+
+.calc-steps{font-size:13px;color:var(--muted);line-height:2;background:var(--paper-2);padding:12px 16px;border-left:3px solid var(--gold);margin-bottom:1.3rem;}
+.calc-steps code{font-family:'Hind Siliguri',sans-serif;color:var(--ink);}
+
+table.result-table{width:100%;border-collapse:collapse;}
+table.result-table th{
+  text-align:left;font-size:12px;color:var(--muted);font-weight:600;
+  padding:8px;border-bottom:2px solid var(--gold-light);text-transform:uppercase;letter-spacing:0.03em;
+}
+table.result-table td{padding:9px 8px;border-bottom:1px solid #e9e4d2;font-size:14px;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.badge.ok{background:var(--ok-bg);color:var(--ok);}
+.badge.slt{background:var(--danger-bg);color:var(--danger);}
+.badge.non10{background:var(--danger-bg);color:var(--danger);}
+.badge.winner{background:var(--gold-light);color:#7a5a1a;}
+
+.note{font-size:12.5px;color:var(--muted);margin-top:1rem;line-height:1.7;}
+.error-box{background:var(--danger-bg);color:var(--danger);padding:10px 14px;font-size:13px;border-radius:2px;margin-bottom:1rem;display:none;}
+.error-box.show{display:block;}
+
+.pdf-import{
+  background:var(--paper-2);
+  border:1px dashed #cfc7ab;
+  padding:1.1rem 1.3rem;
+  margin-bottom:1.3rem;
+}
+.pdf-import-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.pdf-import input[type=file]{
+  font-family:'Hind Siliguri', sans-serif;font-size:13px;
+  padding:6px;border:1px solid #cfc7ab;background:#fff;border-radius:2px;max-width:280px;
+}
+.pdf-status{font-size:12.5px;color:var(--muted);margin-top:8px;}
+.pdf-status.err{color:var(--danger);}
+.pdf-status.ok{color:var(--ok);}
+
+table.preview-table{width:100%;border-collapse:collapse;margin-top:0.9rem;}
+table.preview-table th{
+  text-align:left;font-size:12px;color:var(--muted);font-weight:600;
+  padding:6px 8px;border-bottom:2px solid var(--gold-light);text-transform:uppercase;letter-spacing:0.03em;
+}
+table.preview-table td{padding:6px 8px;border-bottom:1px solid #e9e4d2;font-size:13.5px;vertical-align:middle;}
+table.preview-table input[type=checkbox]{cursor:pointer;}
+
+.table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
+/* ---- Responsive adjustments ---- */
+@media (max-width: 720px){
+  .wrap{padding:0 0 2rem;}
+  .letterhead{padding:1.5rem 1.2rem 1.2rem;}
+  .title{font-size:21px;}
+  .subtitle{font-size:13px;}
+  .section{margin:1rem 0.8rem 0;padding:1.1rem 1rem;}
+  .field-row{grid-template-columns:1fr;gap:0.9rem;margin-bottom:0.9rem;}
+  .stamp-panel{grid-template-columns:1fr;}
+  .stamp-cell{padding:12px 14px;}
+  table.bidders th, table.bidders td,
+  table.result-table th, table.result-table td,
+  table.preview-table th, table.preview-table td{
+    font-size:12.5px;padding:6px 6px;
+  }
+  table.bidders{min-width:520px;}
+  table.result-table{min-width:480px;}
+  table.preview-table{min-width:420px;}
+  .btn-row{flex-direction:column;align-items:stretch;}
+  button.add-btn, button.calc-btn{width:100%;padding:12px 16px;font-size:15px;}
+  .pdf-import{padding:0.9rem 1rem;}
+  .pdf-import input[type=file]{max-width:100%;width:100%;}
+  .rm-btn{width:34px;height:34px;font-size:18px;}
+  .field input, table.bidders input, .stamp-value{font-size:16px;} /* avoid iOS zoom-on-focus */
+}
+
+@media (max-width: 400px){
+  .letterhead{padding:1.2rem 0.9rem 1rem;}
+  .title{font-size:18px;}
+  .section{margin:0.8rem 0.5rem 0;padding:0.9rem 0.75rem;}
+  .section-title{font-size:15px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="letterhead">
+    <p class="eyebrow">তফসিল-১৮ · বিধি ১১৮(২৫) ও (২৬)</p>
+    <h1 class="title">SLT নির্ণয় ক্যালকুলেটর</h1>
+    <p class="subtitle">উল্লেখযোগ্যরূপে নিম্নমূল্যের দরপত্র (Significantly Low-Priced Tender) চিহ্নিতকরণ ও মূল্যায়ন প্রক্রিয়া</p>
+    <p class="ref">অভ্যন্তরীণ ক্রয় — পণ্য / কার্য / সেবা</p>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">১. মূল তথ্য</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>দাপ্তরিক প্রাক্কলিত মূল্য — OCE (টাকা)</label>
+        <input type="number" id="oce" placeholder="যেমন 40000000">
+      </div>
+      <div class="field">
+        <label>NPPI সূচক</label>
+        <div class="nppi-mode-row">
+          <label class="radio-opt"><input type="radio" name="nppiMode" value="pct" checked onchange="toggleNppiMode()"> % পরিবর্তন হিসেবে</label>
+          <label class="radio-opt"><input type="radio" name="nppiMode" value="index" onchange="toggleNppiMode()"> সূচক মান হিসেবে</label>
+        </div>
+        <input type="number" id="nppiPct" step="0.01" placeholder="যেমন -8.32 (নিম্নমুখী হলে ঋণাত্মক)">
+        <input type="number" id="nppiIndex" step="0.0001" placeholder="যেমন 0.9168" style="display:none;">
+        <span class="hint" id="nppiHint">উদাহরণ: ৮.৩২% নিম্ন হলে −8.32 লিখুন। পূর্ববর্তী ২৭ দিন ও উন্মুক্তকরণ দিবস মিলিয়ে ২৮ দিনের গড়।</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">২. কারিগরিভাবে গ্রহণযোগ্য দরদাতাগণের দর</h2>
+
+    <div class="pdf-import">
+      <div class="pdf-import-row">
+        <input type="file" id="pdfFile" accept="application/pdf">
+        <button class="add-btn" onclick="importFromPdf()">Opening Report (PDF) থেকে আমদানি করুন</button>
+      </div>
+      <div class="pdf-status" id="pdfStatus">Tender Opening Report 2 (TOR2) পিডিএফ থেকে দরদাতার নাম ও ছাড়সহ চূড়ান্ত দর স্বয়ংক্রিয়ভাবে সনাক্ত করা হবে — টেবিলে যোগ করার আগে যাচাই করে নিন।</div>
+      <div id="pdfPreviewWrap"></div>
+    </div>
+
+    <div class="table-scroll">
+    <table class="bidders" id="bidderTable">
+      <thead>
+        <tr><th style="width:45%">দরদাতার নাম</th><th style="width:40%">দরমূল্য (টাকা)</th><th style="width:15%"></th></tr>
+      </thead>
+      <tbody id="bidderBody"></tbody>
+    </table>
+    </div>
+    <div class="btn-row">
+      <button class="add-btn" onclick="addRow()">+ দরদাতা যোগ করুন</button>
+      <button class="calc-btn" onclick="calculate()">গণনা করুন</button>
+    </div>
+  </div>
+
+  <div class="section results" id="resultsSection">
+    <h2 class="section-title">৩. ফলাফল</h2>
+    <div class="error-box" id="errorBox"></div>
+    <div id="resultsInner"></div>
+  </div>
+
+  <div class="section">
+    <p class="note">
+      দ্রষ্টব্য: দাপ্তরিক প্রাক্কলিত মূল্য অপেক্ষা ১০%-এর বেশি ঊর্ধ্বমূল্যের দরপত্র স্বয়ংক্রিয়ভাবে অগ্রহণযোগ্য (Non-responsive) বিবেচিত হবে। দুই বা ততোধিক গ্রহণযোগ্য দরপত্র থাকলে ভারযুক্ত গড় ও Weighted Standard Deviation সূত্র প্রয়োগ হবে (তফসিল-১৮, অনুচ্ছেদ ৩-৫)। একটিমাত্র গ্রহণযোগ্য দরপত্র থাকলে সরাসরি OCE-এর সাথে তুলনা করে ২০% ব্যবধান নিয়ম প্রযোজ্য হবে (অনুচ্ছেদ ৮)।
+    </p>
+  </div>
+
+</div>
+
+<script>
+let rowCount = 0;
+
+function addRow(name, value){
+  rowCount++;
+  const tbody = document.getElementById('bidderBody');
+  const tr = document.createElement('tr');
+  tr.id = 'row-' + rowCount;
+  tr.innerHTML =
+    '<td><input type="text" id="name-' + rowCount + '" value="' + (name || '') + '" placeholder="দরদাতা ' + rowCount + '"></td>' +
+    '<td><input type="number" id="val-' + rowCount + '" value="' + (value !== undefined ? value : '') + '" placeholder="দরমূল্য"></td>' +
+    '<td><button class="rm-btn" onclick="removeRow(' + rowCount + ')" aria-label="সরিয়ে দিন">×</button></td>';
+  tbody.appendChild(tr);
+}
+
+function removeRow(id){
+  const row = document.getElementById('row-' + id);
+  if(row) row.remove();
+}
+
+let pdfExtractedRows = [];
+
+async function importFromPdf(){
+  const statusEl = document.getElementById('pdfStatus');
+  const previewWrap = document.getElementById('pdfPreviewWrap');
+  previewWrap.innerHTML = '';
+  const fileInput = document.getElementById('pdfFile');
+  const file = fileInput.files[0];
+
+  if(!file){
+    statusEl.textContent = 'অনুগ্রহ করে একটি PDF ফাইল নির্বাচন করুন।';
+    statusEl.className = 'pdf-status err';
+    return;
+  }
+
+  statusEl.textContent = 'পিডিএফ পড়া হচ্ছে...';
+  statusEl.className = 'pdf-status';
+
+  try{
+    if(window['pdfjsLib']){
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+    let fullText = '';
+    for(let p = 1; p <= pdf.numPages; p++){
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const pageText = content.items.map(it => it.str).join(' ');
+      fullText += ' ' + pageText;
+    }
+    fullText = fullText.replace(/\s+/g, ' ');
+
+    // Focus on the "Opening Report Header" table section if present
+    let searchArea = fullText;
+    const headerIdx = fullText.indexOf('Opening Report Header');
+    if(headerIdx !== -1) searchArea = fullText.substring(headerIdx);
+    const footerIdx = searchArea.indexOf('Opening Report Footer');
+    if(footerIdx !== -1) searchArea = searchArea.substring(0, footerIdx);
+
+    // Pattern: S.No  Name  [one or more decimal-number columns...]  finalAmount(last column)
+    // TOR2 reports vary — some have 7 columns (with Provisional Sum), some have 5 (without).
+    // The LAST numeric value in each row is always "Quoted Amount with Discount" (final column),
+    // so we capture the whole run of numbers and take the last one, regardless of column count.
+    const rowRegex = /(\d+)\s+([A-Za-z\/\.\s&'\-\(\),]+?)\s+((?:[\d,]+\.\d{1,3}\s+){0,6}[\d,]+\.\d{1,3})/g;
+
+    let match;
+    let results = [];
+    while((match = rowRegex.exec(searchArea)) !== null){
+      const name = match[2].trim().replace(/\s+/g, ' ');
+      const numsBlob = match[3].trim().split(/\s+/);
+      const finalAmount = parseFloat(numsBlob[numsBlob.length - 1].replace(/,/g, ''));
+      if(name.length < 2 || isNaN(finalAmount)) continue;
+      results.push({name: name, value: finalAmount});
+    }
+
+    if(results.length === 0){
+      statusEl.textContent = 'এই পিডিএফ থেকে দরদাতার তথ্য স্বয়ংক্রিয়ভাবে সনাক্ত করা যায়নি। অনুগ্রহ করে ম্যানুয়ালি প্রবেশ করান।';
+      statusEl.className = 'pdf-status err';
+      return;
+    }
+
+    pdfExtractedRows = results;
+    statusEl.textContent = results.length + ' জন দরদাতা সনাক্ত করা হয়েছে — নিচে যাচাই করে "টেবিলে যোগ করুন" চাপুন।';
+    statusEl.className = 'pdf-status ok';
+
+    let html = '<div class="table-scroll"><table class="preview-table"><thead><tr><th style="width:8%"></th><th style="width:52%">দরদাতার নাম</th><th style="width:40%">দরমূল্য (ছাড়সহ চূড়ান্ত)</th></tr></thead><tbody>';
+    results.forEach((r, i) => {
+      html += '<tr><td><input type="checkbox" id="pchk-' + i + '" checked></td><td>' + r.name + '</td><td>৳ ' + fmt(r.value) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<div class="btn-row"><button class="calc-btn" onclick="addSelectedFromPdf()">✓ নির্বাচিতগুলো টেবিলে যোগ করুন</button></div>';
+    previewWrap.innerHTML = html;
+
+  } catch(err){
+    statusEl.textContent = 'পিডিএফ পড়তে সমস্যা হয়েছে: ' + err.message;
+    statusEl.className = 'pdf-status err';
+  }
+}
+
+function addSelectedFromPdf(){
+  pdfExtractedRows.forEach((r, i) => {
+    const chk = document.getElementById('pchk-' + i);
+    if(chk && chk.checked){
+      addRow(r.name, r.value);
+    }
+  });
+  document.getElementById('pdfStatus').textContent = 'নির্বাচিত দরদাতাগণ নিচের টেবিলে যোগ করা হয়েছে।';
+  document.getElementById('pdfStatus').className = 'pdf-status ok';
+  document.getElementById('pdfPreviewWrap').innerHTML = '';
+}
+
+function toggleNppiMode(){
+  const mode = document.querySelector('input[name="nppiMode"]:checked').value;
+  const pctInput = document.getElementById('nppiPct');
+  const idxInput = document.getElementById('nppiIndex');
+  const hint = document.getElementById('nppiHint');
+  if(mode === 'index'){
+    pctInput.style.display = 'none';
+    idxInput.style.display = '';
+    hint.textContent = 'উদাহরণ: সূচক মান 0.9168 এভাবে পাওয়া গেলে সরাসরি তা লিখুন (OCE-এর সাথে গুণ করে NPPI ভিত্তিক দর নির্ণয় হবে)।';
+  } else {
+    pctInput.style.display = '';
+    idxInput.style.display = 'none';
+    hint.textContent = 'উদাহরণ: ৮.৩২% নিম্ন হলে −8.32 লিখুন। পূর্ববর্তী ২৭ দিন ও উন্মুক্তকরণ দিবস মিলিয়ে ২৮ দিনের গড়।';
+  }
+}
+
+function fmt(n){
+  return Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2, minimumFractionDigits: 2});
+}
+
+function calculate(){
+  const errorBox = document.getElementById('errorBox');
+  errorBox.className = 'error-box';
+  errorBox.textContent = '';
+
+  const oce = parseFloat(document.getElementById('oce').value);
+  const nppiMode = document.querySelector('input[name="nppiMode"]:checked').value;
+  const nppiPct = parseFloat(document.getElementById('nppiPct').value);
+  const nppiIndexRaw = parseFloat(document.getElementById('nppiIndex').value);
+
+  const rows = document.querySelectorAll('#bidderBody tr');
+  let bidders = [];
+  rows.forEach(r => {
+    const idNum = r.id.split('-')[1];
+    const name = document.getElementById('name-' + idNum).value || ('দরদাতা ' + idNum);
+    const val = parseFloat(document.getElementById('val-' + idNum).value);
+    if(!isNaN(val)) bidders.push({name: name, value: val});
+  });
+
+  if(isNaN(oce) || oce <= 0){
+    errorBox.textContent = 'অনুগ্রহ করে সঠিক দাপ্তরিক প্রাক্কলিত মূল্য (OCE) প্রদান করুন।';
+    errorBox.className = 'error-box show';
+    document.getElementById('resultsSection').classList.add('show');
+    document.getElementById('resultsInner').innerHTML = '';
+    return;
+  }
+  if(bidders.length === 0){
+    errorBox.textContent = 'অন্তত একটি দরদাতার দরমূল্য প্রদান করুন।';
+    errorBox.className = 'error-box show';
+    document.getElementById('resultsSection').classList.add('show');
+    document.getElementById('resultsInner').innerHTML = '';
+    return;
+  }
+
+  document.getElementById('resultsSection').classList.add('show');
+
+  const cap10 = oce * 1.10;
+  bidders = bidders.map(b => Object.assign({}, b, {
+    over10: b.value > cap10
+  }));
+
+  const eligible = bidders.filter(b => !b.over10);
+
+  let html = '';
+
+  if(eligible.length === 0){
+    html += '<p style="font-size:14px;">কোনো দরপত্র ১০% সীমার মধ্যে নেই — সবগুলিই অগ্রহণযোগ্য (Non-responsive)।</p>';
+    document.getElementById('resultsInner').innerHTML = html;
+    return;
+  }
+
+  if(eligible.length === 1){
+    const b = eligible[0];
+    const diffPct = ((oce - b.value) / oce) * 100;
+    const within20 = Math.abs(diffPct) <= 20;
+
+    html += '<div class="stamp-panel">';
+    html += '<div class="stamp-cell"><div class="stamp-label">OCE</div><div class="stamp-value">৳ ' + fmt(oce) + '</div></div>';
+    html += '<div class="stamp-cell"><div class="stamp-label">' + b.name + '-এর দর</div><div class="stamp-value">৳ ' + fmt(b.value) + '</div></div>';
+    html += '<div class="stamp-cell highlight"><div class="stamp-label">ব্যবধান</div><div class="stamp-value">' + diffPct.toFixed(2) + '%</div></div>';
+    html += '</div>';
+    html += '<div class="calc-steps">একক গ্রহণযোগ্য দরপত্র হওয়ায় অনুচ্ছেদ ৮ প্রযোজ্য — ফর্মুলা ব্যবহার হয়নি, সরাসরি OCE-এর সাথে তুলনা করা হয়েছে।</div>';
+
+    html += '<div class="table-scroll"><table class="result-table"><thead><tr><th>দরদাতা</th><th>দরমূল্য</th><th>ফলাফল</th></tr></thead><tbody>';
+    html += '<tr><td>' + b.name + '</td><td>৳ ' + fmt(b.value) + '</td><td>' +
+      (within20 ? '<span class="badge ok">গ্রহণযোগ্য — সুপারিশযোগ্য</span>' : '<span class="badge non10">অগ্রহণযোগ্য (২০%-এর অধিক ব্যবধান)</span>') +
+      '</td></tr></tbody></table></div>';
+
+    document.getElementById('resultsInner').innerHTML = html;
+    return;
+  }
+
+  const n = eligible.length;
+  const simpleAvg = eligible.reduce((s, b) => s + b.value, 0) / n;
+
+  let nppiValue = oce;
+  let nppiGiven = false;
+  if(nppiMode === 'index'){
+    if(!isNaN(nppiIndexRaw)){
+      nppiValue = oce * nppiIndexRaw;
+      nppiGiven = true;
+    }
+  } else {
+    if(!isNaN(nppiPct)){
+      nppiValue = oce * (1 + nppiPct / 100);
+      nppiGiven = true;
+    }
+  }
+
+  const weightedAvg = 0.5 * simpleAvg + 0.3 * nppiValue + 0.2 * oce;
+
+  const variance = eligible.reduce((s, b) => s + Math.pow(weightedAvg - b.value, 2), 0) / n;
+  const sd = Math.sqrt(variance);
+
+  const lowerLimit = weightedAvg - sd;
+
+  const finalList = eligible.map(b => Object.assign({}, b, {
+    isSLT: b.value < lowerLimit
+  })).sort((a, b) => a.value - b.value);
+
+  const responsive = finalList.filter(b => !b.isSLT);
+  const winner = responsive.length > 0 ? responsive[0] : null;
+
+  html += '<div class="stamp-panel">';
+  html += '<div class="stamp-cell"><div class="stamp-label">ভারযুক্ত গড় (x̄)</div><div class="stamp-value">৳ ' + fmt(weightedAvg) + '</div></div>';
+  html += '<div class="stamp-cell"><div class="stamp-label">Weighted SD</div><div class="stamp-value">৳ ' + fmt(sd) + '</div></div>';
+  html += '<div class="stamp-cell highlight"><div class="stamp-label">SLT সীমা (x̄ − sd)</div><div class="stamp-value">৳ ' + fmt(lowerLimit) + '</div></div>';
+  html += '</div>';
+
+  html += '<div class="calc-steps">';
+  html += 'গ্রহণযোগ্য দরদাতাদের দরের সরল গড় (x̄ᵢ) = ৳ ' + fmt(simpleAvg) + '<br>';
+  if(nppiMode === 'index'){
+    html += 'NPPI ভিত্তিক দর = OCE × সূচক মান (' + (isNaN(nppiIndexRaw) ? '—' : nppiIndexRaw.toFixed(4)) + ') = ৳ ' + fmt(nppiValue) + (!nppiGiven ? ' (NPPI দেওয়া হয়নি, OCE ধরা হয়েছে)' : '') + '<br>';
+  } else {
+    html += 'NPPI ভিত্তিক দর = OCE × (1 ' + (nppiPct < 0 ? '−' : '+') + ' ' + Math.abs(isNaN(nppiPct) ? 0 : nppiPct).toFixed(2) + '%) = ৳ ' + fmt(nppiValue) + (!nppiGiven ? ' (NPPI দেওয়া হয়নি, OCE ধরা হয়েছে)' : '') + '<br>';
+  }
+  html += 'x̄ = 0.5 × ' + fmt(simpleAvg) + ' + 0.3 × ' + fmt(nppiValue) + ' + 0.2 × ' + fmt(oce) + ' = ৳ ' + fmt(weightedAvg) + '<br>';
+  html += 'SD = √[ Σ(x̄ − xᵢ)² / n ] = ৳ ' + fmt(sd) + '<br>';
+  html += 'গ্রহণযোগ্য সর্বনিম্ন দরসীমা = x̄ − SD = ৳ ' + fmt(lowerLimit);
+  html += '</div>';
+
+  html += '<div class="table-scroll"><table class="result-table"><thead><tr><th>দরদাতা</th><th>দরমূল্য</th><th>ফলাফল</th></tr></thead><tbody>';
+  bidders.forEach(b => {
+    let statusHtml = '';
+    if(b.over10){
+      statusHtml = '<span class="badge non10">অগ্রহণযোগ্য — OCE-এর ১০%-এর অধিক</span>';
+    } else {
+      const match = finalList.find(f => f.name === b.name && f.value === b.value);
+      if(match.isSLT){
+        statusHtml = '<span class="badge slt">SLT — অগ্রহণযোগ্য</span>';
+      } else if(winner && match.name === winner.name && match.value === winner.value){
+        statusHtml = '<span class="badge winner">সর্বনিম্ন গ্রহণযোগ্য — সুপারিশযোগ্য</span>';
+      } else {
+        statusHtml = '<span class="badge ok">গ্রহণযোগ্য</span>';
+      }
+    }
+    html += '<tr><td>' + b.name + '</td><td>৳ ' + fmt(b.value) + '</td><td>' + statusHtml + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+
+  document.getElementById('resultsInner').innerHTML = html;
+}
+
+// Preload with the worked example from Schedule-18 (users can clear it)
+document.getElementById('oce').value = 40000000;
+document.getElementById('nppiPct').value = -8.32;
+addRow('ক', 34057525);
+addRow('খ', 36537500);
+addRow('গ', 38254655);
+addRow('ঘ', 41145689);
+addRow('ঙ', 44876900);
+addRow('চ', 36004268);
+addRow('ছ', 37789320);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
