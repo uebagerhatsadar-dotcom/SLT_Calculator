@@ -6,7 +6,7 @@
 
 হোস্ট করার পর এখানে লিংক বসাবেন:
 ```
-https://your-username.github.io/your-repo-name/
+[https://your-username.github.io/your-repo-name/](https://uebagerhatsadar-dotcom.github.io/SLT_Calculator/)
 ```
 
 ## ✨ ফিচারসমূহ
