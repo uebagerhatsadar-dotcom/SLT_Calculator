@@ -4,7 +4,6 @@
 
 ## 🔗 লাইভ লিংক
 
-হোস্ট করার পর এখানে লিংক বসাবেন:
 ```
 https://uebagerhatsadar-dotcom.github.io/SLT_Calculator/
 ```
